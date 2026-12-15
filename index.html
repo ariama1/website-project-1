@@ -263,6 +263,28 @@ function results(){
  document.querySelectorAll('[data-sort]').forEach(el=>el.parentElement.setAttribute('aria-sort',el.dataset.sort===sortKey?(direction===1?'ascending':'descending'):'none'));
  $('results').innerHTML=a.map(r=>'<tr><td>'+r.name+'</td><td>'+usd(r.v)+'</td><td>'+num(r.n)+'</td><td>'+(r.d??'—')+'</td></tr>').join('')||'<tr><td colspan="4">No sales match these filters.</td></tr>';
 }
+function notes(){
+ const city=gaps[0].name, source=raw.filter(r=>r.city===city), eligible=valid.filter(r=>r.city===city);
+ const peak=gaps[0].peak, trimmed=source.filter(x=>x.p!==peak), change=ranking.find(r=>r.name===city);
+ $('insights').innerHTML=`<h1>Insights</h1>
+ <article><h2><em>P1</em> How one sale changes the picture in ${city}</h2>
+ <p>If I were estimating a typical buyer’s budget in ${city}, the average price would give me a misleading starting point. Across ${num(source.length)} sales, the mean was ${usd(mean(source))}, or ${pct(gaps[0].v)} above the median of ${usd(med(source))}. One transaction stood out at ${usd(peak)}. I wanted to know how much of the gap this single sale could explain.</p>
+ <table><thead><tr><th>Price rule</th><th>Sales</th><th>Mean</th><th>Median</th></tr></thead><tbody>${[['All sales',source],['Exclude highest',trimmed],['$10k to $5m',eligible]].map(([title,r])=>'<tr><td>'+title+'</td><td>'+num(r.length)+'</td><td>'+usd(mean(r))+'</td><td>'+usd(med(r))+'</td></tr>').join('')}</tbody></table>
+ <p>Removing only the most expensive record lowered the mean by ${usd(mean(source)-mean(trimmed))}. For a consistent comparison across cities, I then went back to the full file and kept sales from $10,000 through $5 million. That excluded ${num(source.length-eligible.length)} transactions in this city and moved its mean price ranking from ${change.i+1} to ${change.j+1}. Even within that range, the mean remains ${usd(mean(eligible)-med(eligible))} above the median.</p>
+ <p>The upper limit defines the market I chose to study. A high price alone cannot tell me whether the source recorded a luxury sale correctly. I would use the median to set an initial budget and keep the unfiltered comparison available so readers can see how sensitive the rankings are to that choice.</p></article>
+ <article><h2><em>P2</em> What I learned working with a coding agent</h2>
+ <p>I prefer using a coding agent for this project because it saves me time, especially when I need to turn a calculation into something another person can use. In a Jupyter notebook, I could group sales by city with pandas or SQL and check the median. To try a different budget, I would usually edit the condition and run the cell again. Here, a visitor can type a budget and immediately see both the chart and the written answer change.</p>
+ <p>My first website taught me where that convenience can be risky. The summary counts were correct, so I overlooked that the table used illustrative prices. My instructor pointed out that Ann Arbor’s price was wrong and that Berkeley did not even appear in the data. I lost points for that mistake.</p>
+ <p>This time I asked the agent to read the CSV directly and verify the results independently with Python and SQL. One detail helped me understand why the rule matters. Ann Arbor’s median is ${usd(med(raw.filter(x=>x.city==='Ann Arbor, MI')))} with every sale and ${usd(med(valid.filter(x=>x.city==='Ann Arbor, MI')))} after filtering. I still prefer AI for building the site, but I find a short query easier to follow when I want to understand exactly which rows produced an answer.</p></article>`;
+ $('methods').innerHTML=`<h1>Data and methods</h1><article>
+ <h2>What counts as a sale?</h2>
+ <p>Each listing ID counts once. Multiple sales at the same address are retained. Of ${num(raw.length)} records, ${num(valid.length)} have a sale price from $10,000 through $5,000,000, inclusive. Q2 and Q9 use all prices. Q3 shows both populations. A city combines city and state. Campus groups use the university field.</p>
+ <p>Year and month come from the sale date. The first and last years are partial. Q9 includes only dated sales. Days on market = contract date minus listing date, excluding records missing either date. Missing dates are never zero. Medians use the middle value or the average of the two middle values.</p>
+ <p>Q2 divides mean minus median by median. Q4 divides the change in medians by the 2024 median. Q6 divides total annual tax by total sale price using only eligible sales with positive tax below 10% of price. Percentages and ranks use unrounded numbers.</p>
+ <p>Explore filters apply to the map selection, summary, city chart and table. Missing home features are unknown. A narrower area range excludes blank and zero floor areas. Map markers use median sale coordinates by campus. Distances are straight-line miles to a campus landmark. Q7 matches bedrooms exactly. Q8 and Q10 include both limits. A dash means no usable value.</p>
+ <details><summary>Campus names and map key</summary>${unis.map((u,i)=>'<p>'+short[i]+' · '+u+'</p>').join('')}</details>
+ <p><a href="data/college_town_home_sales.csv">College-town home sales dataset</a>, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026. <a href="docs/data_description_sheet.md">Data description</a> · Simplified boundaries from <a href="https://github.com/topojson/us-atlas">US Atlas</a>.</p></article>`;
+}
 document.querySelector('nav').innerHTML='<a href="#explore">Explore</a><a href="#analysis">Market analysis</a><a href="#insights">Insights</a><a href="#methods">Methods</a><button id="mode">Dark mode</button>';
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark);
