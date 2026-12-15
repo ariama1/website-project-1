@@ -30,6 +30,26 @@ i{background:var(--muted);display:block}
 .columns{display:flex;align-items:end;text-align:center;font-size:13px}
 .columns div{flex:1}.columns i{width:65%;margin:5px auto}
 @media(max-width:620px){main{padding:9px}article{padding:14px}.row{grid-template-columns:1fr auto;gap:5px;font-size:12px}.track{grid-row:2;grid-column:1/-1}.slope{grid-template-columns:35% 1fr 35%;font-size:11px;line-height:1.15}.columns{font-size:10px}.row small{display:block;text-align:right}}
+:root{--land:#cce0e6}
+:root.dark{--bg:#0d1b2a;--ink:#ebf4ff;--line:#324962;--accent:#55dfc2;--muted:#869cb6;--tint:#203e40;--paper:#172a40;--land:#34506a;color-scheme:dark}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split article{min-width:0}.split .row{grid-template-columns:35% 1fr auto;font-size:12px}
+.stats,#compare,.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stats{background:var(--tint);padding:20px;border-radius:12px;flex:1}
+.stats div{flex:1;min-width:100px;font-size:13px}.stats b{display:block;font-size:21px}
+.top h2{margin-right:auto}
+.ranges{flex:1;align-self:end}input[type=range]{padding:0;accent-color:var(--accent);margin:0}
+#map svg{width:100%}#map g{cursor:pointer;fill:#174269;font:bold 12px system-ui}
+#key{display:flex;gap:5px;flex-wrap:wrap}#key button{font-size:12px}
+#map g[aria-pressed=true],#map g:hover{fill:#008570}
+#key [aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:9px 0}td:first-child,th:first-child{text-align:left}
+th button{border:none;padding:0;font-weight:bold}
+th svg{fill:var(--muted);vertical-align:middle;margin-left:4px}
+[aria-sort=ascending] path:last-child,[aria-sort=descending] path:first-child{opacity:.15}
+[aria-sort=ascending] button,[aria-sort=descending] button{color:var(--accent)}
+@media(max-width:850px){.split{display:block}table{font-size:11px}.split .row{grid-template-columns:1fr auto}#compare .stats{padding:10px;min-width:0}.stats b{font-size:16px}}
 </style></head>
 <body><header><strong>Campus Home Explorer</strong><nav></nav></header>
 <main><div id="status" role="status">Loading home sales…</div>
@@ -171,6 +191,85 @@ function refresh(i){
  answer(10,'<strong>'+num(mid)+' miles</strong> median distance across <strong>'+num(a.length)+' sales</strong>. The highlighted interval contains the median.',bars(bins,num,'Sales count',[bins[Math.floor(mid/width)]]).replace('Location ·','Distance ·'));
  }
 }
+const any=[['','Any']],feature=[...any,['1','Yes'],['0','No'],['?','Unknown']];
+let sortKey='v',direction=-1,filtered;
+function kpis(a){
+ return [['Median price',a.length?usd(med(a)):'—'],['Sales',num(a.length)],['Median days',med(a,'d')??'—'],['Median distance',a.length?num(med(a,'mi'))+' mi':'—']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
+}
+function mapHTML(){
+ const offsets=[[44,-2],[38,-21],[-37,-1],[48,16],[14,-25],[38,1],[-35,15],[-42,21],[23,-38],[54,-4],[-26,-38]];
+ return '<svg viewBox="0 0 610 325" aria-label="Campus areas in the continental United States"><path fill="var(--land)" stroke="var(--paper)" stroke-width="1.4" d="M378,180 404,180 411,213 409,218 410,228 384,228 385,236 380,237 382,237 380,232 379,236 376,236 378,180ZM113,207 115,206 113,200 115,193 119,189 114,181 112,167 118,168 119,156 170,156 170,224 149,224 112,210 113,207ZM170,108 239,108 240,156 170,156 170,108ZM442,305 446,302 448,304 442,305ZM410,228 411,231 438,233 438,236 441,230 446,232 460,278 456,296 458,294 453,301 456,298 449,298 447,292 443,290 439,282 439,277 437,279 433,270 436,265 433,264 433,269 431,266 433,253 424,241 417,239 417,241 409,243 413,243 410,245 397,236 385,237 386,235 384,228 410,228ZM404,180 429,180 427,184 431,186 445,204 449,215 452,216 448,219 446,231 441,230 438,236 438,233 411,231 409,218 411,213 404,180ZM385,100 412,99 412,134 405,135 400,144 396,142 394,146 384,144 381,147 380,141 385,135 385,100ZM239,120 311,121 309,126 314,130 314,156 240,156 239,120ZM553,83 550,79 549,56 554,55 560,40 568,30 571,34 578,32 582,35 582,52 586,53 585,57 590,62 578,69 575,67 574,72 572,66 570,67 569,72 558,76 553,83ZM527,87 547,88 552,86 554,88 550,93 556,99 560,99 558,95 560,96 560,101 556,100 551,103 554,99 549,102 546,96 525,95 527,87ZM288,12 308,12 308,7 310,8 314,15 322,18 330,17 336,21 339,20 344,23 351,21 365,24 353,29 337,40 337,47 331,51 334,55 332,63 346,72 348,78 295,78 295,56 291,53 294,47 288,12ZM504,124 513,118 508,112 512,105 521,108 517,114 520,115 519,123 512,132 510,133 511,130 504,124ZM500,179 505,177 505,171 505,177 500,179ZM443,161 501,161 505,171 500,162 502,167 498,164 499,166 495,166 497,167 494,168 493,165 493,169 499,168 500,172 502,168 503,172 499,176 495,176 495,173 494,175 490,174 495,177 490,180 497,180 493,184 495,184 500,179 495,185 490,184 484,187 480,194 475,194 463,182 452,182 450,178 417,180 421,174 440,166 443,161ZM220,12 288,12 294,49 220,49 220,12ZM230,156 314,156 315,196 308,192 296,196 291,192 289,195 288,193 280,193 279,190 275,191 268,189 266,187 263,187 260,185 260,162 230,162 230,156ZM455,96 462,93 462,96 506,96 513,104 508,112 513,118 502,123 455,123 455,96ZM219,60 220,49 294,49 291,53 295,56 294,79 296,83 294,87 296,90 288,86 280,87 275,84 219,84 219,60ZM230,162 260,162 260,185 266,187 268,189 279,190 280,193 288,193 289,195 291,192 296,196 308,192 320,197 320,216 325,228 322,244 313,248 315,246 312,245 312,243 311,244 311,248 308,251 313,248 290,265 286,274 288,287 286,272 289,265 296,259 288,262 288,266 285,265 287,268 284,273 286,273 289,289 286,290 269,283 265,269 246,243 233,243 231,249 227,252 215,244 211,233 194,218 194,216 229,216 230,162ZM219,60 219,108 150,108 149,60 219,60ZM525,95 542,96 542,104 531,104 523,108 525,95ZM302,113 344,114 346,123 353,129 353,133 359,134 356,141 365,148 366,156 369,156 368,161 364,161 363,168 356,168 358,162 314,162 314,130 309,126 311,121 306,119 302,113ZM434,139 437,139 440,132 442,133 443,129 451,125 454,113 455,123 465,123 465,130 472,125 475,126 478,124 483,127 482,130 477,126 476,130 467,139 464,137 457,150 448,153 441,153 434,142 434,139ZM346,115 350,109 350,103 355,102 358,98 358,95 354,90 382,90 385,100 385,135 380,141 379,150 375,151 375,155 370,153 369,156 366,156 365,148 356,141 359,134 354,134 346,123 346,115ZM170,156 230,156 229,216 194,216 195,219 178,219 178,224 170,224 170,156ZM314,162 358,162 356,168 363,169 349,192 348,204 320,204 320,197 315,196 314,162ZM18,96 60,96 60,132 114,180 119,189 113,199 115,207 89,210 85,200 76,195 75,192 54,185 54,179 41,165 41,157 36,154 35,147 40,151 36,144 37,143 35,143 35,146 30,144 30,141 23,133 21,122 16,115 19,108 18,96ZM502,123 506,122 504,126 509,139 503,138 502,123ZM295,78 348,78 349,87 358,95 358,98 355,102 350,103 350,109 346,115 343,113 302,113 299,96 294,88 295,78ZM369,156 370,153 375,155 375,151 379,150 381,145 389,147 392,144 394,146 397,142 400,144 405,135 412,134 412,130 423,136 431,135 435,145 440,150 423,161 379,160 379,162 366,162 369,156ZM465,123 502,123 503,138 509,139 508,142 501,145 501,140 497,140 497,137 500,137 497,136 498,134 496,133 500,125 494,129 497,144 490,139 487,139 491,133 485,131 482,125 472,125 465,130 465,123ZM392,99 398,89 395,77 397,64 405,57 405,63 406,57 411,55 410,51 425,56 427,60 425,60 427,68 420,75 423,77 426,73 433,72 436,84 435,89 432,88 425,99 392,99ZM356,41 382,30 375,39 379,36 377,38 382,37 386,42 392,43 411,39 410,42 419,42 418,46 425,48 413,47 413,50 405,47 397,49 394,53 395,49 390,52 390,50 384,59 379,49 359,44 356,41ZM348,204 348,196 350,196 349,192 354,187 355,181 378,180 376,236 367,235 364,238 361,232 362,228 344,228 345,220 351,212 349,210 348,204ZM100,12 220,12 220,60 149,60 150,66 146,63 145,66 137,65 132,68 125,62 122,53 114,53 117,40 112,40 102,31 103,28 100,24 100,12ZM545,60 546,57 549,56 550,79 553,83 547,88 535,87 536,77 540,68 544,66 545,60ZM462,93 471,87 469,81 492,80 498,77 497,70 507,62 512,60 527,60 527,87 525,105 522,110 537,106 541,107 521,113 521,108 510,102 506,96 462,96 462,93ZM412,100 425,99 435,103 455,96 455,112 451,125 443,129 442,133 440,132 435,139 431,135 423,136 416,131 412,131 412,100ZM25,45 31,47 32,52 37,53 70,48 91,48 95,53 88,67 91,70 90,96 17,95 14,86 19,73 20,45 25,45ZM363,168 365,162 379,162 379,160 444,161 440,166 421,174 417,180 357,180 363,168ZM120,96 150,96 150,108 170,108 170,156 119,156 120,96ZM503,145 508,144 500,155 503,145ZM440,150 443,154 457,150 464,137 467,139 476,130 477,126 482,130 484,128 490,134 487,139 498,145 496,149 491,144 497,149 497,152 495,153 497,156 491,153 495,157 500,157 501,161 423,161 440,150ZM32,21 34,19 33,21 36,25 32,21ZM28,17 33,16 31,19 28,17ZM90,12 91,48 70,48 37,53 32,52 29,46 19,45 19,40 20,43 22,39 19,37 21,37 18,37 13,19 31,24 32,22 34,25 28,32 35,25 35,33 33,32 33,34 31,33 33,35 37,32 38,24 33,18 36,17 32,12 90,12ZM340,40 352,37 350,41 353,40 359,44 379,49 384,59 380,66 390,57 383,73 382,90 354,90 349,87 347,74 332,63 334,55 331,51 337,47 337,40 340,40ZM219,84 288,86 296,90 302,106 301,111 307,120 239,120 239,108 219,108 219,84ZM429,180 436,177 450,178 452,182 463,182 475,194 466,204 455,210 451,216 445,204 431,186 427,184 429,180ZM91,48 90,12 100,12 100,24 103,28 102,31 112,40 117,40 114,53 122,53 125,62 132,68 137,65 145,66 146,63 150,66 150,96 90,96 91,70 88,67 95,53 91,48ZM60,96 120,96 120,166 118,168 112,167 114,180 60,132 60,96ZM527,60 545,60 544,66 540,68 536,77 535,87 527,86 527,60ZM320,204 349,204 349,210 351,212 345,220 344,228 362,228 361,232 365,238 361,240 368,240 363,245 370,249 369,252 366,253 367,250 362,248 358,251 356,248 351,251 342,242 337,246 328,243 322,244 325,228 320,216 320,204ZM548,100 549,102 548,101 547,103 548,100ZM541,104 542,96 546,96 548,100 546,99 545,104 541,104Z"/>'+unis.map((u,i)=>{
+ const a=raw.filter(r=>r.u===u),x=(med(a,'lon')+126)*10,y=(50-med(a,'lat'))*12,[dx,dy]=offsets[i];
+ return '<g tabindex="0" role="button" aria-label="'+u+'" data-campus="'+i+'"><title>'+u+'</title><path d="M'+x+' '+y+'l'+dx+' '+dy+'" stroke="currentColor" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="4"/><rect x="'+(x+dx-13)+'" y="'+(y+dy-10)+'" width="26" height="20" rx="6"/><text x="'+(x+dx)+'" y="'+(y+dy+4)+'" fill="white" text-anchor="middle">'+(i+1)+'</text></g>';
+ }).join('')+'</svg><div id="key">'+short.map((s,i)=>'<button data-campus="'+i+'">'+(i+1)+' · '+s+'</button>').join('')+'</div>';
+}
+function explore(){
+ const max=Math.max(...valid.map(r=>r.area||0));
+ $('explore').innerHTML=`<div id="hero"><h1>Explore college towns</h1><p>Compare prices and time on market across ${cities.length} cities near ${unis.length} universities.</p></div>
+ <article id="filter"><div class="top"><h2>Filter sales</h2><button id="reset">Reset filters</button><button id="share">Copy link</button></div>
+ <div class="controls">${field('place','Campus',[['','All campuses'],...unis.map((u,i)=>[u,short[i]])])+field('yr','Year',[...any,...years])+field('rooms','Bedrooms',[...any,...bedList()])+field('minP','Min price ($)',null,10000)+field('maxP','Max price ($)',null,5000000)}</div>
+ <div class="controls">${field('garage','Garage',feature)+field('basement','Basement',feature)+field('minA','Min sq ft',null,0)}<div class="ranges">${['minA','maxA'].map((id,i)=>'<input type="range" aria-label="'+(i?'Maximum':'Minimum')+' square feet" id="'+id+'Slide" min="0" max="'+max+'">').join('')}</div>${field('maxA','Max sq ft',null,max)}</div></article>
+ <div class="stats" id="metrics" aria-live="polite"></div><div id="none"></div>
+ <div class="split"><article id="map"><h2>Campus map</h2><p>Select a marker to filter. Select again to clear.</p>${mapHTML()}</article>
+ <article><h2>City prices</h2><div id="bars"></div></article></div>
+ <article><h2>Compare two cities</h2><p>All years and eligible prices, independent of Explore filters.</p><div class="controls">${field('left','First city',cities,'Champaign, IL')+field('right','Second city',cities,'Urbana, IL')}</div><div id="compare"></div></article>
+ <article><h2>City results</h2><table><thead><tr>${[['name','City'],['v','Median price'],['n','Sales'],['d','Median days']].map(([key,s])=>'<th><button data-sort="'+key+'">'+s+'<svg viewBox="0 0 12 16" width="12" height="16"><path d="M1 6L6 1L11 6Z"/><path d="M1 10L6 15L11 10Z"/></svg></button></th>').join('')}</tr></thead><tbody id="results"></tbody></table></article>`;
+ function sync(){
+  for(const id of ['minA','maxA'])$(id+'Slide').value=value(id);
+ }
+ function update(){
+  sync();
+  const area=number('minA')>0||number('maxA')<max;
+  filtered=valid.filter(r=>(!value('place')||value('place')===r.u)&&(!value('yr')||value('yr')===r.y)&&(!value('rooms')||number('rooms')===r.b)&&r.p>=number('minP')&&r.p<=number('maxP')&&(!value('garage')||value('garage')===r.g)&&(!value('basement')||value('basement')===r.base)&&(!area||r.area!=null&&r.area>=number('minA')&&r.area<=number('maxA')));
+  $('metrics').innerHTML=kpis(filtered);
+  $('none').innerHTML=filtered.length?'':empty;
+  document.querySelectorAll('[data-campus]').forEach(el=>el.setAttribute('aria-pressed',unis[el.dataset.campus]===value('place')));
+  results();
+ }
+ $('filter').oninput=e=>{
+  const id=e.target.id;
+  if(id.endsWith('Slide'))$(id.slice(0,-5)).value=e.target.value;
+  for(const key of ['minA','maxA'])if(value(key)!=='')$(key).value=Math.max(0,Math.min(max,Math.round(number(key))));
+  if(number('minA')>number('maxA')){
+   if(id.startsWith('minA'))$('maxA').value=value('minA');else $('minA').value=value('maxA');
+  }
+  update();save();
+ };
+ $('reset').onclick=()=>{
+  $('filter').querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+  for(const [id,n] of Object.entries({minA:0,maxA:max,minP:10000,maxP:5000000}))$(id).value=n;
+  update();save();
+ };
+ $('share').onclick=async()=>{
+  save();try{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied';setTimeout(()=>$('share').textContent='Copy link',1800)}catch{prompt('Copy this link',location.href)}
+ };
+ document.querySelectorAll('[data-campus]').forEach(el=>{
+  el.onclick=()=>{const u=unis[el.dataset.campus];$('place').value=value('place')===u?'':u;update();save()};
+  if(el.tagName==='g')el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}};
+ });
+ document.querySelectorAll('[data-sort]').forEach(el=>el.onclick=()=>{
+  direction=sortKey===el.dataset.sort?-direction:1;sortKey=el.dataset.sort;results();
+ });
+ function compare(){
+  $('compare').innerHTML=['left','right'].map(id=>'<div class="stats">'+kpis(valid.filter(r=>r.city===value(id)))+'</div>').join('');
+ }
+ $('left').onchange=$('right').onchange=()=>{compare();save()};
+ compare();update();
+}
+function results(){
+ const a=sorted(group(filtered,'city',r=>({v:med(r),n:r.length,d:med(r,'d')})).filter(x=>x.n));
+ $('bars').innerHTML=a.length?bars(a,usd,'Median price ($)',winners(a)):empty;
+ a.sort((x,y)=>direction*(sortKey==='name'?x.name.localeCompare(y.name):x[sortKey]-y[sortKey]));
+ document.querySelectorAll('[data-sort]').forEach(el=>el.parentElement.setAttribute('aria-sort',el.dataset.sort===sortKey?(direction===1?'ascending':'descending'):'none'));
+ $('results').innerHTML=a.map(r=>'<tr><td>'+r.name+'</td><td>'+usd(r.v)+'</td><td>'+num(r.n)+'</td><td>'+(r.d??'—')+'</td></tr>').join('')||'<tr><td colspan="4">No sales match these filters.</td></tr>';
+}
+document.querySelector('nav').innerHTML='<a href="#explore">Explore</a><a href="#analysis">Market analysis</a><a href="#insights">Insights</a><a href="#methods">Methods</a><button id="mode">Dark mode</button>';
+function theme(dark){
+ document.documentElement.classList.toggle('dark',dark);
+ $('mode').textContent=dark?'Light mode':'Dark mode';
+}
+theme(localStorage.getItem('theme')==='dark');
+$('mode').onclick=()=>{theme(!document.documentElement.classList.contains('dark'));localStorage.setItem('theme',document.documentElement.className)};
 async function start(){
  const response=await fetch('data/college_town_home_sales.csv');
  if(!response.ok)throw Error(response.status);
