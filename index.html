@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campus Home Explorer | College town sales</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#142d47;--accent:#007668;--muted:#657c96;--paper:white;--bg:#f2f6f8;--line:#dfe7ed;--tint:#def5ef}
@@ -50,8 +51,39 @@ th svg{fill:var(--muted);vertical-align:middle;margin-left:4px}
 [aria-sort=ascending] path:last-child,[aria-sort=descending] path:first-child{opacity:.15}
 [aria-sort=ascending] button,[aria-sort=descending] button{color:var(--accent)}
 @media(max-width:850px){.split{display:block}table{font-size:11px}.split .row{grid-template-columns:1fr auto}#compare .stats{padding:10px;min-width:0}.stats b{font-size:16px}}
+body{font-family:Manrope,Arial,sans-serif;font-weight:500;--muted:#7995b1}
+header,header strong,nav{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;flex-wrap:wrap;padding-block:18px}
+header strong{font-size:19px;letter-spacing:-.6px;color:var(--ink)}
+nav{gap:24px;font-weight:700;font-size:14px}
+nav a{text-decoration:none;color:var(--ink)}
+#hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;background:linear-gradient(115deg,#102b49,#154a63);border-radius:22px;padding:32px 34px;color:#fff;gap:12px}
+#hero small{color:#8be2d0;font-size:11px;font-weight:800;letter-spacing:2px}
+#hero h1{font-size:clamp(28px,3.25vw,46px);margin:7px 0;line-height:1.14;letter-spacing:-.05em}
+#hero p{max-width:390px;margin:10px 0 0;color:#d0e6f3}
+#street{width:100%}
+main{padding-top:4px}
+article{border:1px solid var(--line);box-shadow:0 4px 12px #15324b04}
+h1,h2{letter-spacing:-.035em;font-weight:800;line-height:1.25}
+h2{font-size:21px;margin:0 0 14px}
+.top h2{margin-bottom:0}.top{margin-bottom:14px}
+#share{color:white;background:#007668;border-color:#007668}
+.controls+.controls{margin-top:14px}
+label{font-size:13px;font-weight:700}
+input,select{margin-top:5px;font-size:14px;font-weight:600}
+button{font-size:13px;font-weight:700}
+.stats{background:var(--paper);border:1px solid var(--line)}
+.stats div{font-weight:700;border-left:3px solid #24b29e;padding-left:14px}
+.stats b{font-size:clamp(20px,2vw,29px);letter-spacing:-.03em}
+#compare .stats b{font-size:18px}
+#analysis,#insights,#methods{margin-top:56px}
+#analysis>h1,#insights>h1,#methods>h1{font-size:34px}
+#insights p,#methods p{max-width:80ch;line-height:1.8}
+em{font-size:14px;background:var(--tint);display:inline-block;border-radius:8px;padding:6px 10px;font-style:normal;margin-right:6px;vertical-align:middle}
+@media(max-width:840px){nav{gap:12px}#hero{padding:24px;grid-template-columns:1fr 40%}#hero p{font-size:14px}}
+@media(max-width:620px){#hero{grid-template-columns:1fr;padding:20px 20px 4px}#street{max-width:330px;justify-self:center}header{padding:14px}nav{font-size:12px;gap:10px}.stats{padding:12px}h2{font-size:18px}}
 </style></head>
-<body><header><strong>Campus Home Explorer</strong><nav></nav></header>
+<body><header><strong><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#007668"/><path d="M6 15L16 7L26 15M9 14V24H14V18H18V24H23V14" fill="none" stroke="white" stroke-width="2.3"/></svg> Campus Home Explorer</strong><nav></nav></header>
 <main><div id="status" role="status">Loading home sales…</div>
 <div id="app" hidden>
 <section id="explore"></section>
@@ -205,7 +237,7 @@ function mapHTML(){
 }
 function explore(){
  const max=Math.max(...valid.map(r=>r.area||0));
- $('explore').innerHTML=`<div id="hero"><h1>Explore college towns</h1><p>Compare prices and time on market across ${cities.length} cities near ${unis.length} universities.</p></div>
+ $('explore').innerHTML=`<div id="hero"><div><small>U.S. HOUSING &nbsp; / &nbsp; ${years[0]} – ${years.at(-1)}</small><h1>Explore college towns</h1><p>Compare prices and time on market across ${cities.length} cities near ${unis.length} universities.</p></div>${street()}</div>
  <article id="filter"><div class="top"><h2>Filter sales</h2><button id="reset">Reset filters</button><button id="share">Copy link</button></div>
  <div class="controls">${field('place','Campus',[['','All campuses'],...unis.map((u,i)=>[u,short[i]])])+field('yr','Year',[...any,...years])+field('rooms','Bedrooms',[...any,...bedList()])+field('minP','Min price ($)',null,10000)+field('maxP','Max price ($)',null,5000000)}</div>
  <div class="controls">${field('garage','Garage',feature)+field('basement','Basement',feature)+field('minA','Min sq ft',null,0)}<div class="ranges">${['minA','maxA'].map((id,i)=>'<input type="range" aria-label="'+(i?'Maximum':'Minimum')+' square feet" id="'+id+'Slide" min="0" max="'+max+'">').join('')}</div>${field('maxA','Max sq ft',null,max)}</div></article>
@@ -292,6 +324,20 @@ function theme(dark){
 }
 theme(localStorage.getItem('theme')==='dark');
 $('mode').onclick=()=>{theme(!document.documentElement.classList.contains('dark'));localStorage.setItem('theme',document.documentElement.className)};
+function street(){
+ const trees=[[30,170,1],[75,169,.8],[205,172,1.2],[370,172,.85],[459,174,1.3],[505,171,.7]];
+ function house(x,y,w,color,roof){
+  return `<g transform="translate(${x} ${y})"><rect width="${w}" height="90" fill="${color}"/><path d="M-6 0L${w/2} -38L${w+6} 0Z" fill="${roof}"/><path d="M0 0L${w/2} -31L${w} 0Z" fill="${color}"/><circle cx="${w/2}" cy="-11" r="5" fill="#245172"/><path d="M0 3H${w}" stroke="#245172" stroke-width="3"/>${[12,w-28].map(a=>[13,43].map(b=>'<rect x="'+a+'" y="'+b+'" width="16" height="21" fill="#23516c"/><path d="M'+(a+8)+' '+b+'v21m-8 -13h16" stroke="#ffedc7"/>').join('')).join('')}<rect x="${w/2-9}" y="38" width="18" height="49" fill="#143852"/></g>`
+ }
+ return `<svg aria-hidden="true" id="street" viewBox="0 0 540 190"><defs><clipPath id="block"><path d="M0 0H540V172H0Z"/></clipPath></defs>
+ <circle cx="410" cy="65" r="42" fill="#ffce85"/><path d="M0 168Q90 53 194 101T390 92T540 91V180H0Z" fill="#26627a"/>
+ <path fill="#428695" d="M0 170V135H68V89H133V126H185V72H279V124H352V91H443V130H540V180Z"/>
+ <g clip-path="url(#block)"><g fill="#77b5b9"><path d="M234 164V53H277V164Z"/><path d="M229 53L255 19L282 53Z" fill="#5ec4af"/><path d="M255 25V2" stroke="#c1e6d7"/><path d="M255 3L277 9L255 14Z" fill="#ffd68f"/></g>
+ <circle cx="255" cy="71" r="12" fill="#f4ead1"/><path d="M255 61V71L262 74" stroke="#18405b" stroke-width="2" fill="none"/>
+ ${house(93,113,91,'#72c7b4','#133c51')}${house(279,98,95,'#f6deae','#ea9162')}${house(376,125,75,'#a4dbca','#173c55')}${house(174,117,108,'#eab17a','#173c55')}
+ ${trees.map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="-31" rx="16" ry="30" fill="${i%2?'#38b69f':'#0b827c'}"/><path d="M0 0V-40M0 -20L9 -31M0 -13L-9 -23" fill="none" stroke="#17384c" stroke-width="2"/></g>`).join('')}</g>
+ <path d="M0 173H540" stroke="#89d8c5" stroke-width="3"/><path d="M15 182H520" stroke="#50859a" stroke-dasharray="18 14"/></svg>`;
+}
 async function start(){
  const response=await fetch('data/college_town_home_sales.csv');
  if(!response.ok)throw Error(response.status);
